@@ -13,4 +13,6 @@ Nicos Weg Progress Tracker = https://vhhzb.github.io/nw/
 
 Goa Ke Good Bois DogeDex = https://vhhzb.github.io/BPGC_GKGB/
 
+Web_Drumkit = https://vhhzb.github.io/Web_Drumkit/
+
 Feel free to check 'em out and give me feedback :)
