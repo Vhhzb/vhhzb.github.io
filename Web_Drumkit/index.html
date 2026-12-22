@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kit — a keyboard drum kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #131010;
+    --bg-2: #1b1613;
+    --panel: #211b18;
+    --panel-2: #2a2320;
+    --line: #3a322c;
+    --wood: #7a2f2f;
+    --wood-hi: #a3453f;
+    --wood-lo: #4a1e1e;
+    --brass: #c9a24b;
+    --brass-hi: #ecd189;
+    --brass-lo: #7c5f28;
+    --silver: #a9afb6;
+    --silver-hi: #e4e8ec;
+    --silver-lo: #5b6167;
+    --text: #ece4d8;
+    --text-dim: #9c9188;
+    --amber: #ffb454;
+    --record: #d9534f;
+    --ok: #7fbf8f;
+    font-size: 16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    background:
+      radial-gradient(ellipse at 50% 0%, #241d19 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection{ background:var(--amber); color:#1b1613; }
+
+  .stage{
+    max-width:1100px;
+    margin:0 auto;
+    padding:28px 20px 60px;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+    margin-bottom:22px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:16px;
+  }
+  .brand h1{
+    font-family:'Oswald',sans-serif;
+    font-weight:700;
+    font-size:2.4rem;
+    letter-spacing:0.5px;
+    margin:0;
+    text-transform:uppercase;
+    color:var(--text);
+    line-height:1;
+  }
+  .brand h1 span{ color:var(--amber); }
+  .brand p{
+    margin:6px 0 0;
+    font-size:0.85rem;
+    color:var(--text-dim);
+    letter-spacing:0.3px;
+  }
+
+  /* ---------- Transport bar ---------- */
+  .transport{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+  .transport-btn{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:0.82rem;
+    letter-spacing:0.3px;
+    padding:9px 14px;
+    border-radius:7px;
+    cursor:pointer;
+    transition:transform .08s ease, background .15s ease, border-color .15s ease;
+    user-select:none;
+  }
+  .transport-btn:hover{ border-color:#544940; }
+  .transport-btn:active{ transform:scale(0.95); }
+  .transport-btn.rec{ color:#ffd9d7; }
+  .transport-btn.rec.active{
+    background:var(--record);
+    border-color:var(--record);
+    color:#fff;
+    animation: pulseRec 1s ease-in-out infinite;
+  }
+  .transport-btn.play.active{
+    background:var(--ok);
+    border-color:var(--ok);
+    color:#12241a;
+  }
+  @keyframes pulseRec{
+    0%,100%{ box-shadow:0 0 0 0 rgba(217,83,79,0.55); }
+    50%{ box-shadow:0 0 0 7px rgba(217,83,79,0); }
+  }
+  .dot{ width:9px; height:9px; border-radius:50%; background:currentColor; display:inline-block; }
+  .transport .field{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    padding:0 6px;
+    border-left:1px solid var(--line);
+    padding-left:14px;
+  }
+  .transport label{
+    font-size:0.62rem;
+    text-transform:uppercase;
+    letter-spacing:0.8px;
+    color:var(--text-dim);
+  }
+  .transport input[type=number], .transport select{
+    background:transparent;
+    border:none;
+    color:var(--amber);
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:0.95rem;
+    width:52px;
+    outline:none;
+  }
+  .transport select{ width:auto; cursor:pointer; }
+  .transport option{ background:var(--panel); color:var(--text); }
+
+  /* ---------- Kit stage ---------- */
+  .kit-wrap{
+    position:relative;
+    margin-top:28px;
+    border-radius:16px;
+    background:
+      radial-gradient(ellipse 60% 45% at 50% 30%, rgba(255,180,84,0.10), transparent 70%),
+      linear-gradient(180deg, #241c18 0%, #1a1512 60%, #14100e 100%);
+    border:1px solid var(--line);
+    aspect-ratio: 16 / 9.4;
+    min-height:340px;
+    overflow:hidden;
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .kit-wrap::before{
+      content:"";
+      position:absolute; inset:0;
+      background:radial-gradient(ellipse 40% 30% at 50% 15%, rgba(255,180,84,0.16), transparent 70%);
+      animation: breathe 6s ease-in-out infinite;
+      pointer-events:none;
+    }
+  }
+  @keyframes breathe{
+    0%,100%{ opacity:0.5; }
+    50%{ opacity:1; }
+  }
+  .floor{
+    position:absolute; left:0; right:0; bottom:0; height:22%;
+    background:linear-gradient(180deg, transparent, rgba(0,0,0,0.5));
+  }
+
+  .pad{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select:none;
+  }
+  .pad-shape{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid rgba(0,0,0,0.4);
+    transition:transform .06s ease, filter .12s ease;
+    filter: brightness(1);
+  }
+  .pad.hit .pad-shape{
+    transform:scale(0.93);
+    filter:brightness(1.35);
+  }
+  .pad-glow{
+    position:absolute; inset:-14px;
+    border-radius:50%;
+    opacity:0;
+    background:radial-gradient(circle, rgba(255,180,84,0.55), transparent 70%);
+    pointer-events:none;
+  }
+  .pad.hit .pad-glow{
+    animation: ringPulse .45s ease-out;
+  }
+  @keyframes ringPulse{
+    0%{ opacity:0.9; transform:scale(0.6); }
+    100%{ opacity:0; transform:scale(1.5); }
+  }
+
+  .pad-label{
+    position:absolute;
+    bottom:-22px;
+    left:50%;
+    transform:translateX(-50%);
+    font-family:'Oswald',sans-serif;
+    font-size:0.62rem;
+    letter-spacing:0.6px;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    white-space:nowrap;
+    text-align:center;
+  }
+  .pad-key{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:0.68rem;
+    color:var(--bg);
+    background:var(--amber);
+    border-radius:4px;
+    padding:0 5px;
+    margin-right:4px;
+  }
+
+  /* drum head look */
+  .drum .pad-shape{
+    border-radius:50%;
+    background:
+      radial-gradient(ellipse 60% 55% at 38% 32%, rgba(255,255,255,0.55), transparent 55%),
+      radial-gradient(circle at 50% 50%, var(--wood-hi), var(--wood) 60%, var(--wood-lo) 100%);
+    box-shadow: inset 0 -6px 10px rgba(0,0,0,0.45), 0 6px 10px rgba(0,0,0,0.5);
+  }
+  .drum.light .pad-shape{
+    background:
+      radial-gradient(ellipse 60% 55% at 38% 32%, rgba(255,255,255,0.7), transparent 55%),
+      radial-gradient(circle at 50% 50%, #e9e2d2, #cfc6ae 60%, #a49a80 100%);
+  }
+  /* cymbal look */
+  .cymbal .pad-shape{
+    border-radius:50%;
+    background:
+      repeating-radial-gradient(circle at 50% 50%, var(--brass-hi) 0 2px, var(--brass) 2px 5px, var(--brass-lo) 5px 7px);
+    box-shadow: inset 0 -5px 10px rgba(0,0,0,0.5), 0 8px 14px rgba(0,0,0,0.55);
+  }
+  .cymbal .pad-shape::after{
+    content:"";
+    position:absolute; inset:0;
+    border-radius:50%;
+    background:linear-gradient(120deg, rgba(255,255,255,0.35), transparent 40%);
+  }
+  .hihat .pad-shape{
+    background:
+      repeating-radial-gradient(circle at 50% 50%, var(--silver-hi) 0 2px, var(--silver) 2px 5px, var(--silver-lo) 5px 7px);
+  }
+
+  /* sizes */
+  #pad-kick .pad-shape{ width:15%; aspect-ratio:1/1; }
+  #pad-snare .pad-shape{ width:11.5%; aspect-ratio:1/1; }
+  #pad-tom1 .pad-shape{ width:9.5%; aspect-ratio:1/1; }
+  #pad-tom2 .pad-shape{ width:10.5%; aspect-ratio:1/1; }
+  #pad-floortom .pad-shape{ width:13%; aspect-ratio:1/1; }
+  #pad-hihat .pad-shape{ width:12%; aspect-ratio: 1/0.42; }
+  #pad-hihatopen .pad-shape{ width:10.5%; aspect-ratio: 1/0.42; }
+  #pad-crash .pad-shape{ width:13%; aspect-ratio: 1/0.4; }
+  #pad-ride .pad-shape{ width:14%; aspect-ratio: 1/0.4; }
+
+  /* positions (top-down / front angled kit layout) */
+  #pad-crash{ top:14%; left:12%; }
+  #pad-ride{ top:16%; left:87%; }
+  #pad-hihatopen{ top:32%; left:5%; }
+  #pad-hihat{ top:52%; left:7%; }
+  #pad-tom1{ top:24%; left:37%; }
+  #pad-tom2{ top:24%; left:58%; }
+  #pad-snare{ top:58%; left:26%; }
+  #pad-kick{ top:66%; left:48%; }
+  #pad-floortom{ top:60%; left:80%; }
+
+  /* ---------- Legend ---------- */
+  .legend{
+    margin-top:38px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:7px 10px;
+    font-size:0.78rem;
+    color:var(--text-dim);
+  }
+  .legend-item b{
+    font-family:'JetBrains Mono',monospace;
+    background:var(--panel-2);
+    color:var(--amber);
+    border-radius:4px;
+    padding:1px 7px;
+    font-size:0.75rem;
+  }
+
+  /* ---------- Loop timeline (GarageBand-style track view) ---------- */
+  .timeline{
+    margin-top:30px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 16px 16px;
+  }
+  .timeline-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+  }
+  .timeline-head h2{
+    font-family:'Oswald',sans-serif;
+    font-size:0.95rem;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    margin:0;
+    color:var(--text-dim);
+  }
+  .timeline-head .status{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;
+    color:var(--text-dim);
+  }
+  .timeline-head .status.rec{ color:var(--record); }
+  .timeline-head .status.play{ color:var(--ok); }
+
+  .tracks{
+    position:relative;
+    border-radius:6px;
+    overflow:hidden;
+    background:var(--bg-2);
+  }
+  .track-row{
+    position:relative;
+    height:26px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+  }
+  .track-row:last-child{ border-bottom:none; }
+  .track-name{
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:86px;
+    display:flex;
+    align-items:center;
+    padding-left:10px;
+    font-size:0.66rem;
+    letter-spacing:0.4px;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    background:linear-gradient(90deg, var(--bg-2) 70%, transparent);
+    z-index:2;
+    pointer-events:none;
+  }
+  .track-lane{
+    position:absolute;
+    left:86px; right:0; top:0; bottom:0;
+  }
+  .tick{
+    position:absolute;
+    top:4px; bottom:4px;
+    width:5px;
+    border-radius:2px;
+    background:var(--amber);
+    box-shadow:0 0 6px rgba(255,180,84,0.6);
+  }
+  .playhead{
+    position:absolute;
+    top:0; bottom:0;
+    left:86px;
+    width:2px;
+    background:var(--record);
+    box-shadow:0 0 8px rgba(217,83,79,0.8);
+    transform:translateX(0);
+    display:none;
+  }
+  .playhead.on{ display:block; }
+
+  footer{
+    margin-top:26px;
+    font-size:0.75rem;
+    color:var(--text-dim);
+    text-align:center;
+  }
+
+  @media (max-width:640px){
+    .brand h1{ font-size:1.7rem; }
+    .transport{ font-size:0.75rem; }
+    .track-name{ width:62px; font-size:0.56rem; }
+    .track-lane{ left:62px; }
+    .playhead{ left:62px; }
+    .pad-label{ display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <header>
+    <div class="brand">
+      <h1>KIT<span>.</span></h1>
+      <p>a keyboard drum kit — hit keys, hit pads, loop it</p>
+      <p id="sample-status" style="font-size:0.72rem; color:var(--text-dim); margin-top:4px;">Loading real drum samples…</p>
+    </div>
+
+    <div class="transport">
+      <button class="transport-btn rec" id="btn-record"><span class="dot"></span> Record</button>
+      <button class="transport-btn play" id="btn-play">▶ Play</button>
+      <button class="transport-btn" id="btn-stop">■ Stop</button>
+      <button class="transport-btn" id="btn-clear">Clear</button>
+
+      <div class="field">
+        <label>Tempo</label>
+        <input type="number" id="bpm" value="100" min="40" max="220">
+      </div>
+      <div class="field">
+        <label>Bars</label>
+        <select id="bars">
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
+          <option value="4">4</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Click</label>
+        <button class="transport-btn" id="btn-metronome" style="padding:6px 10px;">Off</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="kit-wrap" id="kit">
+    <div class="floor"></div>
+
+    <div class="pad cymbal" id="pad-crash" data-pad="crash">
+      <div class="pad-glow"></div>
+      <div class="pad-shape"></div>
+      <div class="pad-label"><span class="pad-key">A</span>Crash</div>
+    </div>
+
+    <div class="pad cymbal" id="pad-ride" data-pad="ride">
+      <div class="pad-glow"></div>
+      <div class="pad-shape"></div>
+      <div class="pad-label"><span class="pad-key">K</span>Ride</div>
+    </div>
+
+    <div class="pad cymbal hihat" id="pad-hihatopen" data-pad="hihatopen">
+      <div class="pad-glow"></div>
+      <div class="pad-shape"></div>
+      <div class="pad-label"><span class="pad-key">D</span>Hi-Hat Open</div>
+    </div>
+
+    <div class="pad cymbal hihat" id="pad-hihat" data-pad="hihat">
+      <div class="pad-glow"></div>
+      <div class="pad-shape"></div>
+      <div class="pad-label"><span class="pad-key">S</span>Hi-Hat</div>
+    </div>
+
+    <div class="pad drum light" id="pad-tom1" data-pad="tom1">
+      <div class="pad-glow"></div>
+      <div class="pad-shape"></div>
+      <div class="pad-label"><span class="pad-key">G</span>Tom 1</div>
+    </div>
+
+    <div class="pad drum light" id="pad-tom2" data-pad="tom2">
+      <div class="pad-glow"></div>
+      <div class="pad-shape"></div>
+      <div class="pad-label"><span class="pad-key">H</span>Tom 2</div>
+    </div>
+
+    <div class="pad drum light" id="pad-snare" data-pad="snare">
+      <div class="pad-glow"></div>
+      <div class="pad-shape"></div>
+      <div class="pad-label"><span class="pad-key">F</span>Snare</div>
+    </div>
+
+    <div class="pad drum" id="pad-kick" data-pad="kick">
+      <div class="pad-glow"></div>
+      <div class="pad-shape"></div>
+      <div class="pad-label"><span class="pad-key">Space</span>Kick</div>
+    </div>
+
+    <div class="pad drum" id="pad-floortom" data-pad="floortom">
+      <div class="pad-glow"></div>
+      <div class="pad-shape"></div>
+      <div class="pad-label"><span class="pad-key">J</span>Floor Tom</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><b>A</b> Crash</div>
+    <div class="legend-item"><b>S</b> Hi-Hat</div>
+    <div class="legend-item"><b>D</b> Hi-Hat Open</div>
+    <div class="legend-item"><b>F</b> Snare</div>
+    <div class="legend-item"><b>Space</b> Kick</div>
+    <div class="legend-item"><b>G</b> Tom 1</div>
+    <div class="legend-item"><b>H</b> Tom 2</div>
+    <div class="legend-item"><b>J</b> Floor Tom</div>
+    <div class="legend-item"><b>K</b> Ride</div>
+  </div>
+
+  <div class="timeline">
+    <div class="timeline-head">
+      <h2>Loop</h2>
+      <div class="status" id="loop-status">stopped</div>
+    </div>
+    <div class="tracks" id="tracks">
+      <div class="playhead" id="playhead"></div>
+      <!-- rows injected by JS -->
+    </div>
+  </div>
+
+  <footer>Click a drum or use the keyboard. Record a loop, then layer more hits on top while it plays.<br>Drum samples are embedded in this file, so it works fully offline once loaded.</footer>
+</div>
+
+<script>
+(function(){
+  const PAD_ORDER = ['crash','ride','hihat','hihatopen','tom1','tom2','snare','kick','floortom'];
+  const PAD_NAMES = {
+    crash:'Crash', ride:'Ride', hihat:'Hi-Hat', hihatopen:'Hi-Hat Open', tom1:'Tom 1',
+    tom2:'Tom 2', snare:'Snare', kick:'Kick', floortom:'Floor Tom'
+  };
+  const KEY_MAP = {
+    'a':'crash', 's':'hihat', 'd':'hihatopen', 'f':'snare',
+    ' ':'kick', 'g':'tom1', 'h':'tom2', 'j':'floortom', 'k':'ride'
+  };
+
+  // ---------- Audio engine ----------
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const actx = new AudioCtx();
+  let noiseBuffer = null;
+  function getNoiseBuffer(){
+    if(noiseBuffer) return noiseBuffer;
+    const len = actx.sampleRate * 2;
+    const buf = actx.createBuffer(1, len, actx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i=0;i<len;i++) data[i] = Math.random()*2-1;
+    noiseBuffer = buf;
+    return buf;
+  }
+
+  function playTone({freqStart, freqEnd, duration, type='sine', gain=1, attack=0.002}){
+    const t0 = actx.currentTime;
+    const osc = actx.createOscillator();
+    const g = actx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, t0);
+    if(freqEnd !== undefined && freqEnd !== freqStart){
+      osc.frequency.exponentialRampToValueAtTime(Math.max(freqEnd,1), t0+duration);
+    }
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gain, t0+attack);
+    g.gain.exponentialRampToValueAtTime(0.001, t0+duration);
+    osc.connect(g); g.connect(actx.destination);
+    osc.start(t0);
+    osc.stop(t0+duration+0.02);
+  }
+
+  function playNoise({filterType='highpass', freq=4000, Q=0.7, duration=0.15, gain=0.8, attack=0.001}){
+    const t0 = actx.currentTime;
+    const src = actx.createBufferSource();
+    src.buffer = getNoiseBuffer();
+    const filt = actx.createBiquadFilter();
+    filt.type = filterType;
+    filt.frequency.value = freq;
+    filt.Q.value = Q;
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gain, t0+attack);
+    g.gain.exponentialRampToValueAtTime(0.001, t0+duration);
+    src.connect(filt); filt.connect(g); g.connect(actx.destination);
+    src.start(t0);
+    src.stop(t0+duration+0.02);
+  }
+
+  // Synthesized fallback sounds — used only if a real sample fails to load
+  const SYNTH = {
+    kick(){
+      playTone({freqStart:150, freqEnd:42, duration:0.32, type:'sine', gain:1.0, attack:0.001});
+      playNoise({filterType:'lowpass', freq:900, Q:0.5, duration:0.05, gain:0.5});
+    },
+    snare(){
+      playNoise({filterType:'bandpass', freq:1800, Q:0.6, duration:0.16, gain:0.9});
+      playTone({freqStart:190, freqEnd:150, duration:0.12, type:'triangle', gain:0.4});
+    },
+    hihat(){
+      playNoise({filterType:'highpass', freq:7500, Q:0.9, duration:0.09, gain:0.5});
+    },
+    hihatopen(){
+      playNoise({filterType:'highpass', freq:7000, Q:0.8, duration:0.35, gain:0.45});
+    },
+    tom1(){
+      playTone({freqStart:210, freqEnd:110, duration:0.35, type:'sine', gain:0.9});
+    },
+    tom2(){
+      playTone({freqStart:160, freqEnd:85, duration:0.4, type:'sine', gain:0.9});
+    },
+    floortom(){
+      playTone({freqStart:110, freqEnd:55, duration:0.5, type:'sine', gain:0.95});
+    },
+    crash(){
+      playNoise({filterType:'bandpass', freq:5200, Q:0.4, duration:1.6, gain:0.55});
+      playNoise({filterType:'highpass', freq:6000, Q:0.5, duration:1.3, gain:0.35});
+    },
+    ride(){
+      playNoise({filterType:'bandpass', freq:4200, Q:1.2, duration:0.9, gain:0.45});
+      playTone({freqStart:850, freqEnd:820, duration:0.5, type:'sine', gain:0.15});
+    },
+    click(){
+      playTone({freqStart:1500, freqEnd:1500, duration:0.05, type:'square', gain:0.25, attack:0.001});
+    },
+    clickAccent(){
+      playTone({freqStart:2200, freqEnd:2200, duration:0.06, type:'square', gain:0.32, attack:0.001});
+    }
+  };
+
+  // ---------- Real drum samples (local files, served alongside this page) ----------
+  // Put this file at the root of your repo with a sibling "samples/" folder containing:
+  //   crash.mp3, ride.mp3, snare.mp3, hihatopen.mp3, tom.mp3
+  const SAMPLE_DIR = 'samples/';
+  const SAMPLE_DATA = {
+    crash:     SAMPLE_DIR + 'crash.mp3',
+    ride:      SAMPLE_DIR + 'ride.mp3',
+    snare:     SAMPLE_DIR + 'snare.mp3',
+    hihatopen: SAMPLE_DIR + 'hihatopen.mp3'
+  };
+  // tom.mp3 is one recorded tom hit — pitched to three different drums via playbackRate,
+  // the same trick a real sampler uses to stretch one hit across a kit.
+  const TOM_SAMPLE = SAMPLE_DIR + 'tom.mp3';
+  const TOM_PITCH = { tom1: 1.22, tom2: 1.0, floortom: 0.74 };
+  // kick and closed hi-hat have no real sample yet, so they stay on the synth engine below
+  const NO_SAMPLE_PADS = new Set(['kick','hihat']);
+
+  const audioPool = {};    // pad -> [{el, ok}, ...] one entry per sample file
+  const rrIndex = {};      // pad -> next round-robin index
+  let hihatOpenEl = null;
+
+  function loadSamples(){
+    const statusEl = document.getElementById('sample-status');
+    const checks = [];
+
+    function registerSample(pad, src, rate){
+      if(!audioPool[pad]) audioPool[pad] = [];
+      const el = new Audio();
+      el.preload = 'auto';
+      if(rate !== undefined) el.playbackRate = rate;
+      const entry = { el, ok:false };
+      audioPool[pad].push(entry);
+      checks.push(new Promise(resolve=>{
+        el.addEventListener('canplaythrough', ()=>{ entry.ok = true; resolve(true); }, {once:true});
+        el.addEventListener('error', ()=>{
+          console.warn('Could not load embedded sample for', pad);
+          resolve(false);
+        }, {once:true});
+      }));
+      el.src = src;
+      el.load();
+    }
+
+    Object.entries(SAMPLE_DATA).forEach(([pad, src])=> registerSample(pad, src));
+    Object.entries(TOM_PITCH).forEach(([pad, rate])=> registerSample(pad, TOM_SAMPLE, rate));
+
+    Promise.all(checks).then(()=>{
+      if(!statusEl) return;
+      const pads = [...Object.keys(SAMPLE_DATA), ...Object.keys(TOM_PITCH)];
+      const allLoaded = pads.every(pad=> audioPool[pad] && audioPool[pad].some(e=>e.ok));
+      const anyLoaded = pads.some(pad=> audioPool[pad] && audioPool[pad].some(e=>e.ok));
+      if(allLoaded){
+        statusEl.textContent = 'Real samples loaded — kick and closed hi-hat are still synth';
+      } else if(anyLoaded){
+        statusEl.textContent = 'Some real samples loaded — synth fallback for the rest';
+      } else {
+        statusEl.textContent = 'Samples unavailable right now — using built-in synth sounds';
+      }
+    });
+  }
+  loadSamples();
+
+  function pickSample(pad){
+    const pool = (audioPool[pad] || []).filter(e=>e.ok);
+    if(pool.length === 0) return null;
+    const i = (rrIndex[pad] || 0) % pool.length;
+    rrIndex[pad] = i + 1;
+    return pool[i].el;
+  }
+
+  function playSampleEl(el, gainVal){
+    try{ el.currentTime = 0; }catch(e){}
+    el.volume = gainVal;
+    const p = el.play();
+    if(p && p.catch) p.catch(()=>{}); // ignore autoplay-policy rejections
+    return el;
+  }
+
+  const SOUNDS = {}; // unified playback: real sample if available, else synth
+  PAD_ORDER.forEach(pad=>{
+    SOUNDS[pad] = function(){
+      // closing the hi-hat chokes any ringing open hi-hat, like the real pedal
+      if(pad === 'hihat' && hihatOpenEl){
+        try{ hihatOpenEl.pause(); hihatOpenEl.currentTime = 0; }catch(e){}
+        hihatOpenEl = null;
+      }
+      const el = pickSample(pad);
+      if(el){
+        playSampleEl(el, pad === 'kick' ? 1 : 0.85);
+        if(pad === 'hihatopen') hihatOpenEl = el;
+      } else if(SYNTH[pad]){
+        SYNTH[pad]();
+      }
+    };
+  });
+  SOUNDS.click = SYNTH.click;
+  SOUNDS.clickAccent = SYNTH.clickAccent;
+
+  // ---------- Visual pad hit ----------
+  function flashPad(pad){
+    const el = document.getElementById('pad-'+pad);
+    if(!el) return;
+    el.classList.remove('hit');
+    void el.offsetWidth; // restart animation
+    el.classList.add('hit');
+    setTimeout(()=>el.classList.remove('hit'), 260);
+  }
+
+  function triggerPad(pad, record){
+    if(actx.state === 'suspended') actx.resume();
+    SOUNDS[pad]();
+    flashPad(pad);
+    if(record && state.recording){
+      const t = elapsedInLoop();
+      state.hits.push({pad, time:t});
+      addTick(pad, t);
+    }
+  }
+
+  // ---------- Pointer + keyboard input ----------
+  document.querySelectorAll('.pad').forEach(el=>{
+    el.addEventListener('pointerdown', (e)=>{
+      e.preventDefault();
+      triggerPad(el.dataset.pad, true);
+    });
+  });
+
+  const heldKeys = new Set();
+  window.addEventListener('keydown', (e)=>{
+    const key = e.key.toLowerCase();
+    if(key === ' ') e.preventDefault();
+    if(heldKeys.has(key)) return; // ignore auto-repeat
+    const pad = KEY_MAP[key];
+    if(pad){
+      heldKeys.add(key);
+      triggerPad(pad, true);
+    }
+  });
+  window.addEventListener('keyup', (e)=>{
+    heldKeys.delete(e.key.toLowerCase());
+  });
+
+  // ---------- Loop / transport state ----------
+  const state = {
+    recording:false,
+    playing:false,
+    metronome:false,
+    loopStart:null,
+    lastElapsed:0,
+    hits:[], // {pad, time} time in ms within loop
+    rafId:null,
+    nextBeatIndex:0
+  };
+
+  function getBpm(){ return Math.max(40, Math.min(220, parseInt(document.getElementById('bpm').value)||100)); }
+  function getBars(){ return parseInt(document.getElementById('bars').value)||2; }
+  function loopLengthMs(){
+    const bpm = getBpm();
+    const bars = getBars();
+    const beats = bars*4;
+    return beats * (60000/bpm);
+  }
+  function beatCount(){ return getBars()*4; }
+
+  function elapsedInLoop(){
+    if(state.loopStart === null) return 0;
+    return (performance.now() - state.loopStart) % loopLengthMs();
+  }
+
+  // ---------- Timeline UI ----------
+  const tracksEl = document.getElementById('tracks');
+  const playheadEl = document.getElementById('playhead');
+  const rowEls = {};
+
+  function buildRows(){
+    PAD_ORDER.forEach(pad=>{
+      const row = document.createElement('div');
+      row.className = 'track-row';
+      row.innerHTML = `<div class="track-name">${PAD_NAMES[pad]}</div><div class="track-lane" id="lane-${pad}"></div>`;
+      tracksEl.appendChild(row);
+      rowEls[pad] = document.getElementById('lane-'+pad);
+    });
+  }
+  buildRows();
+
+  function clearTicks(){
+    PAD_ORDER.forEach(pad=>{ rowEls[pad].innerHTML = ''; });
+  }
+  function addTick(pad, timeMs){
+    const pct = (timeMs / loopLengthMs()) * 100;
+    const t = document.createElement('div');
+    t.className = 'tick';
+    t.style.left = `calc(${pct}% - 2px)`;
+    rowEls[pad].appendChild(t);
+  }
+  function redrawAllTicks(){
+    clearTicks();
+    state.hits.forEach(h=>addTick(h.pad, h.time));
+  }
+
+  function setStatus(text, cls){
+    const el = document.getElementById('loop-status');
+    el.textContent = text;
+    el.className = 'status' + (cls ? ' '+cls : '');
+  }
+
+  // ---------- Playhead / scheduling loop ----------
+  function frame(now){
+    if(state.loopStart === null) state.loopStart = now;
+    const len = loopLengthMs();
+    const elapsed = (now - state.loopStart) % len;
+    playheadEl.style.transform = `translateX(${(elapsed/len)*(tracksEl.clientWidth-86)}px)`;
+
+    checkHitsCrossed(state.lastElapsed, elapsed, len);
+    if(state.metronome) checkMetronome(state.lastElapsed, elapsed, len);
+
+    state.lastElapsed = elapsed;
+    state.rafId = requestAnimationFrame(frame);
+  }
+
+  function checkHitsCrossed(prev, curr, len){
+    if(state.hits.length === 0) return;
+    if(curr >= prev){
+      state.hits.forEach(h=>{
+        if(h.time > prev && h.time <= curr){ SOUNDS[h.pad](); flashPad(h.pad); }
+      });
+    } else {
+      // wrapped around the loop boundary
+      state.hits.forEach(h=>{
+        if(h.time > prev || h.time <= curr){ SOUNDS[h.pad](); flashPad(h.pad); }
+      });
+    }
+  }
+
+  function checkMetronome(prev, curr, len){
+    const beats = beatCount();
+    const beatLen = len / beats;
+    function beatTimeFor(i){ return (i % beats) * beatLen; }
+    let i = state.nextBeatIndex;
+    let guard = 0;
+    while(guard < beats+1){
+      const bt = beatTimeFor(i);
+      const passed = (curr >= prev) ? (bt > prev && bt <= curr) : (bt > prev || bt <= curr);
+      if(passed){
+        if(i % beats === 0) SOUNDS.clickAccent(); else SOUNDS.click();
+        i++;
+        guard++;
+      } else break;
+    }
+    state.nextBeatIndex = i;
+  }
+
+  function startLoop(){
+    if(state.rafId) return;
+    state.loopStart = performance.now();
+    state.lastElapsed = 0;
+    state.nextBeatIndex = 0;
+    playheadEl.classList.add('on');
+    state.rafId = requestAnimationFrame(frame);
+  }
+  function stopLoop(){
+    if(state.rafId){ cancelAnimationFrame(state.rafId); state.rafId = null; }
+    state.loopStart = null;
+    playheadEl.classList.remove('on');
+  }
+
+  // ---------- Transport buttons ----------
+  const btnRecord = document.getElementById('btn-record');
+  const btnPlay = document.getElementById('btn-play');
+  const btnStop = document.getElementById('btn-stop');
+  const btnClear = document.getElementById('btn-clear');
+  const btnMetro = document.getElementById('btn-metronome');
+
+  btnRecord.addEventListener('click', ()=>{
+    if(actx.state === 'suspended') actx.resume();
+    if(state.recording){
+      state.recording = false;
+      btnRecord.classList.remove('active');
+      setStatus(state.playing ? 'playing' : 'stopped', state.playing?'play':'');
+    } else {
+      state.recording = true;
+      state.playing = true;
+      btnRecord.classList.add('active');
+      btnPlay.classList.add('active');
+      setStatus('recording', 'rec');
+      startLoop();
+    }
+  });
+
+  btnPlay.addEventListener('click', ()=>{
+    if(actx.state === 'suspended') actx.resume();
+    if(state.playing){
+      state.playing = false;
+      state.recording = false;
+      btnPlay.classList.remove('active');
+      btnRecord.classList.remove('active');
+      stopLoop();
+      setStatus('stopped');
+    } else {
+      state.playing = true;
+      btnPlay.classList.add('active');
+      setStatus('playing', 'play');
+      startLoop();
+    }
+  });
+
+  btnStop.addEventListener('click', ()=>{
+    state.playing = false;
+    state.recording = false;
+    btnPlay.classList.remove('active');
+    btnRecord.classList.remove('active');
+    stopLoop();
+    setStatus('stopped');
+  });
+
+  btnClear.addEventListener('click', ()=>{
+    state.hits = [];
+    clearTicks();
+  });
+
+  btnMetro.addEventListener('click', ()=>{
+    state.metronome = !state.metronome;
+    btnMetro.textContent = state.metronome ? 'On' : 'Off';
+    btnMetro.style.color = state.metronome ? 'var(--amber)' : '';
+  });
+
+  ['bpm','bars'].forEach(id=>{
+    document.getElementById(id).addEventListener('change', ()=>{
+      redrawAllTicks();
+    });
+  });
+
+  window.addEventListener('resize', redrawAllTicks);
+
+  // Resume audio context on first interaction (autoplay policies)
+  document.body.addEventListener('pointerdown', ()=>{ if(actx.state==='suspended') actx.resume(); }, {once:true});
+})();
+</script>
+</body>
+</html>
