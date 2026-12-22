@@ -464,68 +464,68 @@
     <div class="pad cymbal" id="pad-crash" data-pad="crash">
       <div class="pad-glow"></div>
       <div class="pad-shape"></div>
-      <div class="pad-label"><span class="pad-key">Q/A</span>Crash</div>
+      <div class="pad-label"><span class="pad-key">Q/W</span>Crash</div>
     </div>
 
     <div class="pad cymbal" id="pad-ride" data-pad="ride">
       <div class="pad-glow"></div>
       <div class="pad-shape"></div>
-      <div class="pad-label"><span class="pad-key">O/L</span>Ride</div>
+      <div class="pad-label"><span class="pad-key">J/K</span>Ride</div>
     </div>
 
     <div class="pad cymbal hihat" id="pad-hihatopen" data-pad="hihatopen">
       <div class="pad-glow"></div>
       <div class="pad-shape"></div>
-      <div class="pad-label"><span class="pad-key">E/D</span>Hi-Hat Open</div>
+      <div class="pad-label"><span class="pad-key">T/Y</span>Hi-Hat Open</div>
     </div>
 
     <div class="pad cymbal hihat" id="pad-hihat" data-pad="hihat">
       <div class="pad-glow"></div>
       <div class="pad-shape"></div>
-      <div class="pad-label"><span class="pad-key">W/S</span>Hi-Hat</div>
+      <div class="pad-label"><span class="pad-key">E/R</span>Hi-Hat</div>
     </div>
 
     <div class="pad drum light" id="pad-tom1" data-pad="tom1">
       <div class="pad-glow"></div>
       <div class="pad-shape"></div>
-      <div class="pad-label"><span class="pad-key">Y/H</span>Tom 1</div>
+      <div class="pad-label"><span class="pad-key">A/S</span>Tom 1</div>
     </div>
 
     <div class="pad drum light" id="pad-tom2" data-pad="tom2">
       <div class="pad-glow"></div>
       <div class="pad-shape"></div>
-      <div class="pad-label"><span class="pad-key">U/J</span>Tom 2</div>
+      <div class="pad-label"><span class="pad-key">D/F</span>Tom 2</div>
     </div>
 
     <div class="pad drum light" id="pad-snare" data-pad="snare">
       <div class="pad-glow"></div>
       <div class="pad-shape"></div>
-      <div class="pad-label"><span class="pad-key">R/F</span>Snare</div>
+      <div class="pad-label"><span class="pad-key">U/I</span>Snare</div>
     </div>
 
     <div class="pad drum" id="pad-kick" data-pad="kick">
       <div class="pad-glow"></div>
       <div class="pad-shape"></div>
-      <div class="pad-label"><span class="pad-key">T/G</span>Kick</div>
+      <div class="pad-label"><span class="pad-key">O/P</span>Kick</div>
     </div>
 
     <div class="pad drum" id="pad-floortom" data-pad="floortom">
       <div class="pad-glow"></div>
       <div class="pad-shape"></div>
-      <div class="pad-label"><span class="pad-key">I/K</span>Floor Tom</div>
+      <div class="pad-label"><span class="pad-key">G/H</span>Floor Tom</div>
     </div>
   </div>
 
   <div class="legend">
-    <div class="legend-item"><b>Q/A</b> Crash</div>
-    <div class="legend-item"><b>W/S</b> Hi-Hat</div>
-    <div class="legend-item"><b>E/D</b> Hi-Hat Open</div>
-    <div class="legend-item"><b>R/F</b> Snare</div>
-    <div class="legend-item"><b>T/G</b> Kick</div>
-    <div class="legend-item"><b>Y/H</b> Tom 1</div>
-    <div class="legend-item"><b>U/J</b> Tom 2</div>
-    <div class="legend-item"><b>I/K</b> Floor Tom</div>
-    <div class="legend-item"><b>O/L</b> Ride</div>
+    <div class="legend-item"><b>Q/W</b> Crash</div>
+    <div class="legend-item"><b>E/R</b> Hi-Hat</div>
+    <div class="legend-item"><b>T/Y</b> Hi-Hat Open</div>
+    <div class="legend-item"><b>U/I</b> Snare</div>
+    <div class="legend-item"><b>O/P</b> Kick</div>
+    <div class="legend-item"><b>A/S</b> Tom 1</div>
+    <div class="legend-item"><b>D/F</b> Tom 2</div>
+    <div class="legend-item"><b>G/H</b> Floor Tom</div>
+    <div class="legend-item"><b>J/K</b> Ride</div>
   </div>
 
   <div class="timeline">
@@ -549,18 +549,18 @@
     crash:'Crash', ride:'Ride', hihat:'Hi-Hat', hihatopen:'Hi-Hat Open', tom1:'Tom 1',
     tom2:'Tom 2', snare:'Snare', kick:'Kick', floortom:'Floor Tom'
   };
-  // Each pad gets two adjacent keys (same keyboard column, top row + bottom row) so you can
-  // alternate between them like a pair of drumsticks for faster rolls.
+  // Each pad gets two side-by-side keys on the same row so you can alternate between them
+  // like a pair of drumsticks for faster rolls.
   const KEY_MAP = {
-    'q':'crash',     'a':'crash',
-    'w':'hihat',     's':'hihat',
-    'e':'hihatopen', 'd':'hihatopen',
-    'r':'snare',     'f':'snare',
-    't':'kick',      'g':'kick',
-    'y':'tom1',      'h':'tom1',
-    'u':'tom2',      'j':'tom2',
-    'i':'floortom',  'k':'floortom',
-    'o':'ride',      'l':'ride'
+    'q':'crash',     'w':'crash',
+    'e':'hihat',     'r':'hihat',
+    't':'hihatopen', 'y':'hihatopen',
+    'u':'snare',     'i':'snare',
+    'o':'kick',      'p':'kick',
+    'a':'tom1',      's':'tom1',
+    'd':'tom2',      'f':'tom2',
+    'g':'floortom',  'h':'floortom',
+    'j':'ride',      'k':'ride'
   };
 
   // ---------- Audio engine ----------
