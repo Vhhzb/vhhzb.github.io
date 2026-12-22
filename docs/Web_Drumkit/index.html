@@ -549,18 +549,19 @@
     crash:'Crash', ride:'Ride', hihat:'Hi-Hat', hihatopen:'Hi-Hat Open', tom1:'Tom 1',
     tom2:'Tom 2', snare:'Snare', kick:'Kick', floortom:'Floor Tom'
   };
-  // Each pad gets two side-by-side keys on the same row so you can alternate between them
-  // like a pair of drumsticks for faster rolls.
+  // Each pad gets two side-by-side keys, and the layout mirrors the kit on screen:
+  // top keyboard row -> upper kit pieces (cymbals, rack toms), home row -> lower pieces
+  // (hi-hat, snare, kick, floor tom), left-to-right matching left-to-right on the kit.
   const KEY_MAP = {
-    'q':'crash',     'w':'crash',
-    'e':'hihat',     'r':'hihat',
-    't':'hihatopen', 'y':'hihatopen',
-    'u':'snare',     'i':'snare',
-    'o':'kick',      'p':'kick',
-    'a':'tom1',      's':'tom1',
-    'd':'tom2',      'f':'tom2',
-    'g':'floortom',  'h':'floortom',
-    'j':'ride',      'k':'ride'
+    'q':'hihatopen', 'w':'hihatopen',
+    'e':'crash',     'r':'crash',
+    't':'tom1',      'y':'tom1',
+    'u':'tom2',      'i':'tom2',
+    'o':'ride',      'p':'ride',
+    'a':'hihat',     's':'hihat',
+    'd':'snare',     'f':'snare',
+    'g':'kick',      'h':'kick',
+    'j':'floortom',  'k':'floortom'
   };
 
   // ---------- Audio engine ----------
